@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Finance Tracker</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +13,7 @@
 :root{--bg:#eef6ff;--bg2:#fafdff;--card:rgba(255,255,255,.78);--tx:#12263f;--mu:#5b6f87;--pr:#2f7cf6;--ok:#16a34a;--no:#dc2626;--bd:rgba(47,124,246,.16);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1626;--bg2:#101f35;--card:rgba(25,40,64,.78);--tx:#e6eefb;--mu:#93a6c0;--pr:#5aa0ff;--ok:#4ade80;--no:#f87171;--bd:rgba(90,160,255,.22)}}
 :root[data-theme="dark"]{--bg:#0b1626;--bg2:#101f35;--card:rgba(25,40,64,.78);--tx:#e6eefb;--mu:#93a6c0;--pr:#5aa0ff;--ok:#4ade80;--no:#f87171;--bd:rgba(90,160,255,.22)}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 #app{max-width:560px;margin:0 auto;padding:16px 14px 96px}
 h1{font-size:20px;margin:0 0 12px}h2{font-size:16px;margin:18px 0 8px}h3{margin:0 0 10px}
@@ -33,7 +33,7 @@ nav button.on{color:var(--pr);font-weight:700}nav svg{display:block;margin:0 aut
 #sh{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;align-items:flex-end;justify-content:center}#sh.on{display:flex}
 .sheet{background:var(--bg2);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 label{display:block;font-size:13px;color:var(--mu);margin-bottom:10px}
-input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px}
 textarea{height:140px;font-size:12px}
 .st{font-size:12px;color:var(--mu);margin:-6px 0 10px}.bn{background:var(--card);border:1px solid var(--pr);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.hd h1{margin:0}.lg{width:48px;height:48px;border-radius:12px;background:#fff;padding:3px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
@@ -148,6 +148,7 @@ goal(){return `<h1>Financial Goal</h1><div class="btns"><button class="b1" oncli
 ${S.goals.map(g=>{const s=saved(g);return `<div class="card"><div class="row sp"><b>${esc(g.name)}</b><span class="mu">${g.due?'s.d. '+g.due:''}</span></div><div class="bar"><i style="width:${pct(s,g.target)}%"></i></div><div class="row sp mu"><span>${rp(s)} dari ${rp(g.target)}</span><span>${Math.round(pct(s,g.target))}%</span></div>${s>=g.target?'<div class="in">Tercapai</div>':''}<div class="btns" style="margin:8px 0 0"><button class="b1 sm" onclick="fundGoal('${g.id}')">Tabung</button><button class="sm" onclick="editGoal('${g.id}')">Ubah</button><button class="sm dn" onclick="del(this,()=>rm('goals','${g.id}'))">Hapus</button></div></div>`}).join('')||'<div class="card mu">Belum ada goal. Buat target pertama Anda.</div>'}`}};
 const T=[['home','Beranda'],['tx','Transaksi'],['gold','Aset'],['debt','Loan'],['goal','Goal']],sv=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,IC={home:sv('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),tx:sv('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),gold:sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),debt:sv('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'),goal:sv('<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>')};
 function render(){document.querySelector('nav').style.display=phase=='app'?'flex':'none';if(phase!='app'){$('#app').innerHTML=AUTH();return}$('#app').innerHTML=V[tab]();$('#nv').innerHTML=T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render();scrollTo(0,0)">${IC[t[0]]}${t[1]}</button>`).join('')}
+['gesturestart','gesturechange','gestureend'].forEach(g=>document.addEventListener(g,e=>e.preventDefault()));
 boot();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
 </script></body></html>
